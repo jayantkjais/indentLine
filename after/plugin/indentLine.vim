@@ -108,16 +108,18 @@ function! s:SetConcealOption()
         let b:indentLine_original_conceallevel = &l:conceallevel
         let &l:concealcursor = exists("g:indentLine_concealcursor") ? g:indentLine_concealcursor : "inc"
         let &l:conceallevel = exists("g:indentLine_conceallevel") ? g:indentLine_conceallevel : "2"
+        let b:indentLine_applied_concealcursor = &l:concealcursor
+        let b:indentLine_applied_conceallevel = &l:conceallevel
     endif
 endfunction
 
 "{{{1 function! s:ResetConcealOption()
 function! s:ResetConcealOption()
     if exists("b:indentLine_ConcealOptionSet") && b:indentLine_ConcealOptionSet
-        if exists("b:indentLine_original_concealcursor")
+        if &l:concealcursor ==# b:indentLine_applied_concealcursor
             let &l:concealcursor = b:indentLine_original_concealcursor
         endif
-        if exists("b:indentLine_original_conceallevel")
+        if &l:conceallevel == b:indentLine_applied_conceallevel
             let &l:conceallevel = b:indentLine_original_conceallevel
         endif
         let b:indentLine_ConcealOptionSet = 0
@@ -418,6 +420,7 @@ augroup indentLine
         autocmd BufWinEnter * call s:IndentLinesDisable() | call s:LeadingSpaceDisable() | call s:Setup()
         autocmd FileType * call s:Disable()
         if exists("##OptionSet")
+            autocmd OptionSet buftype call s:Disable()
             autocmd OptionSet diff call s:ToggleOnDiff()
             autocmd OptionSet shiftwidth,tabstop noautocmd call s:AutoResetWidth()
         endif
